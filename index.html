@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Malla Obstetricia</title>
+
+<style>
+:root{
+  --bg:#FFF0F2;
+  --card:#ffffff;
+  --primary:#C1121F;
+  --secondary:#F4A6AE;
+  --text:#2B0F14;
+
+  --ok:#9B111E;
+  --cur:#F7C6CC;
+  --fail:#4A0404;
+  --lock:#E6D5D8;
+}
+
+*{box-sizing:border-box;}
+
+body{
+  margin:0;
+  background:var(--bg);
+  font-family:"Segoe UI",system-ui,sans-serif;
+  color:var(--text);
+}
+
+h1{
+  text-align:center;
+  padding:20px 10px;
+  color:var(--primary);
+}
+
+/* ====== MALLA ====== */
+.malla{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
+  gap:20px;
+  padding:20px;
+}
+
+.semestre{
+  background:var(--card);
+  border-radius:18px;
+  padding:15px;
+  box-shadow:0 10px 25px rgba(0,0,0,.08);
+}
+
+.semestre h2{
+  text-align:center;
+  color:var(--primary);
+  margin-bottom:12px;
+}
+
+/* ====== RAMOS ====== */
+.ramo{
+  padding:10px;
+  margin:6px 0;
+  border-radius:12px;
+  background:#F7EFEF;
+  cursor:pointer;
+  font-weight:600;
+  transition:.2s;
+}
+
+.ramo:hover{transform:scale(1.02);}
+
+.aprobado{background:var(--ok);color:white;}
+.cursando{background:var(--cur);}
+.reprobado{background:var(--fail);color:white;}
+.bloqueado{
+  background:var(--lock);
+  opacity:.6;
+  cursor:not-allowed;
+}
+
+/* ====== MODAL ====== */
+#modal{
+  display:none;
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,.45);
+}
+
+#modalBox{
+  background:white;
+  width:320px;
+  max-width:90%;
+  margin:20% auto;
+  padding:20px;
+  border-radius:18px;
+  text-align:center;
+}
+
+#modalBox h3{color:var(--primary);}
+
+button{
+  width:100%;
+  margin:6px 0;
+  padding:10px;
+  border:none;
+  border-radius:10px;
+  font-weight:bold;
+  background:var(--secondary);
+}
+button:hover{background:var(--primary);color:white;}
+
+/* ====== CELULAR ====== */
+@media (max-width:768px){
+  h1{font-size:1.4rem;}
+  .malla{padding:12px;}
+  .ramo{font-size:.9rem;}
+}
+</style>
+</head>
+
+<body>
+
+<h1>Malla Curricular Obstetricia</h1>
+
+<div class="malla" id="malla"></div>
+
+<!-- MODAL -->
+<div id="modal">
+  <div id="modalBox">
+    <h3 id="titulo"></h3>
+    <button onclick="estado('aprobado')">Aprobado</button>
+    <button onclick="estado('cursando')">Cursando</button>
+    <button onclick="estado('reprobado')">Reprobado</button>
+    <button onclick="estado('')">No cursado</button>
+    <button onclick="cerrar()">Cerrar</button>
+  </div>
+</div>
+
+<script>
+const data={
+1:[
+["S1R1","Inglés General I"],
+["S1R2","Biología Celular"],
+["S1R3","Anatomía Humana"],
+["S1R4","Química General y Orgánica"],
+["S1R5","Fundamentos de la Matronería"]
+],
+2:[
+["S2R1","Estrategias para el Aprendizaje"],
+["S2R2","Fisiología Humana","S1R2,S1R3"],
+["S2R3","Histoembriología","S1R2"],
+["S2R4","Bioquímica General","S1R2,S1R4"],
+["S2R5","Antropología"],
+["S2R6","Fundamentos de la Salud Sexual y Reproductiva","S1R5"],
+["S2R7","Psicología del Curso de la Vida"],
+["S2R8","Atención en Salud Basada en Evidencia","S1R1"]
+],
+3:[
+["S3R1","Ética","S2R5"],
+["S3R2","Embriología y Genética","S2R3"],
+["S3R3","Microbiología General","S1R2"],
+["S3R4","Farmacología General","S2R4,S2R2"],
+["S3R5","Farmacología Aplicada","S2R4,S2R2"],
+["S3R6","Anatomía Aplicada","S1R3"],
+["S3R7","Género y Salud","S2R5,S2R6"],
+["S3R8","Salud Pública I"]
+],
+4:[
+["S4R1","PAE Perinatal y Ginecológico I","S1R3,S2R2,S3R3"],
+["S4R2","Obstetricia I","S2R4,S3R2,S3R6"],
+["S4R3","Neonatología I","S2R4,S3R2,S2R2"],
+["S4R4","Ginecología I","S2R4,S3R2,S2R2"],
+["S4R5","Sexología I","S2R7,S3R7"],
+["S4R6","Promoción de la Salud","S2R5,S2R7,S3R7"],
+["S4R7","Fisiopatología","S2R2"]
+],
+5:[
+["S5R1","Electivo Formación Integral","S3R1"],
+["S5R2","Obstetricia II","S4R2,S4R7"],
+["S5R3","Neonatología II","S4R3,S4R7"],
+["S5R4","Ginecología II","S4R4,S4R7"],
+["S5R5","PAE Perinatal y Ginecológico II","S4R1,S4R2,S4R3,S4R4"],
+["S5R6","Salud Familiar","S3R7,S4R6"],
+["S5R7","Salud Pública II","S3R8"],
+["S5R8","Farmacología Perinatal y Ginecológica","S3R4,S3R5"]
+],
+6:[
+["S6R1","Integrado Urgencia Gineco-Obstétrica","S5R5,S5R8"],
+["S6R2","Preclínico Perinatal","S5R2,S5R3"],
+["S6R3","Regulación de la Fecundidad","S3R7,S5R4,S5R8"],
+["S6R4","Sexología II","S4R5"],
+["S6R5","Educación para la Salud","S3R7,S5R6"],
+["S6R6","Epidemiología para la Gestión","S5R7"],
+["S6R7","Introducción a la Biomedicina","S3R1,S4R7,S2R8"]
+],
+7:[
+["S7R1","Electivo I"],
+["S7R2","Preclínico Atención Primaria","S6R2,S6R3"],
+["S7R3","Clínico Perinatal I","S6R2"],
+["S7R4","Consejería en Salud Sexual","S3R7,S6R5"],
+["S7R5","Investigación Científica","S6R7"],
+["S7R6","Bioética","S3R1"],
+["S7R7","Gestión en Salud","S6R6"]
+],
+8:[
+["S8R1","Clínico Atención Primaria","S7R2,S6R4"],
+["S8R2","Clínico Perinatal II","S7R3"],
+["S8R3","Clínico Morbilidad Ginecológica","S6R1,S5R4"],
+["S8R4","Medicina Legal y Matronería","S7R4,S7R6"],
+["S8R5","Seminario de Investigación","S7R5"],
+["S8R6","Marketing Social en Salud","S6R5,S7R7"],
+["S8R7","Integrado Clínico I"],
+["S8R8","Habilidades para la Vida Profesional","S7R6"]
+],
+9:[
+["S9R1","Electivo II","S8R1,S8R2,S8R3,S8R4,S8R5,S8R6,S8R7,S8R8"],
+["S9R2","Clínico Oncología Ginecológica","S8R1,S8R2,S8R3,S8R4,S8R5,S8R6,S8R7,S8R8"],
+["S9R3","Clínico Control Sexual y Consejería","S8R1,S8R2,S8R3,S8R4,S8R5,S8R6,S8R7,S8R8"],
+["S9R4","Clínico Morbilidad Neonatal","S8R1,S8R2,S8R3,S8R4,S8R5,S8R6,S8R7,S8R8"],
+["S9R5","Clínico SSR Infanto-Juvenil","S8R1,S8R2,S8R3,S8R4,S8R5,S8R6,S8R7,S8R8"],
+["S9R6","Clínico Gestión en Matronería","S8R1,S8R2,S8R3,S8R4,S8R5,S8R6,S8R7,S8R8"],
+["S9R7","Integrado Clínico II","S8R1,S8R2,S8R3,S8R4,S8R5,S8R6,S8R7,S8R8"]
+],
+10:[
+["S10R1","Clínico Intrahospitalario y Extrahospitalario","S8R1,S8R2,S8R3,S8R4,S8R5,S8R6,S8R7,S8R8"]
+]
+};
+
+const malla=document.getElementById("malla");
+
+Object.entries(data).forEach(([s,r])=>{
+  malla.innerHTML+=`
+  <div class="semestre">
+    <h2>Semestre ${s}</h2>
+    ${r.map(x=>`
+      <div class="ramo ${x[2]?'bloqueado':''}"
+        data-codigo="${x[0]}"
+        ${x[2]?`data-prereq="${x[2]}"`:''}>
+        ${x[1]}
+      </div>`).join("")}
+  </div>`;
+});
+
+let actual=null;
+document.querySelectorAll(".ramo").forEach(r=>{
+  r.onclick=()=>{
+    if(r.classList.contains("bloqueado"))return;
+    actual=r; titulo.innerText=r.innerText; modal.style.display="block";
+  }
+});
+
+function estado(e){actual.className="ramo "+e;cerrar();actualizar();}
+function cerrar(){modal.style.display="none";}
+
+function actualizar(){
+  document.querySelectorAll("[data-prereq]").forEach(r=>{
+    let ok=r.dataset.prereq.split(",")
+      .every(c=>document.querySelector(`[data-codigo="${c}"]`)?.classList.contains("aprobado"));
+    r.classList.toggle("bloqueado",!ok);
+  });
+}
+actualizar();
+</script>
+
+</body>
+</html>
